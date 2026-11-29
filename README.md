@@ -61,7 +61,14 @@ The `rtlplayground` driver is built for the firmware's small 8051 MCU, which kee
 
 To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store →
 Repositories, then install Andaru Netplane. Its UI opens through Ingress. Without an `api_token`, the API answers only
-Home Assistant's ingress proxy; the integration and any other client need one.
+Home Assistant's ingress proxy; the integration and any other client need one. `/api/v1/health` answers any client
+that reaches the port, with liveness only.
+
+Once you write `/config/netplane.yaml`, it decides instead:
+
+- **Ingress:** set `server.trust_ingress_proxy: true`, as the example config does, or Ingress requests are refused.
+- **Token:** the example's `server.api_token_secret: "${NETPLANE_API_TOKEN}"` reads the add-on's `api_token`. Keep it
+  with a token set, and remove it without one, or the server refuses to start for a missing secret.
 
 Releasing: Supervisor pulls `ghcr.io/andaru-project/netplane-ha`, which each Andaru release builds and signs, at the
 `version` in [ha-addon/config.yaml](ha-addon/config.yaml), and offers whatever the default branch holds. Once an Andaru
