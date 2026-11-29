@@ -60,14 +60,12 @@ The `rtlplayground` driver is built for the firmware's small 8051 MCU, which kee
 ## Home Assistant Add-on
 
 To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store →
-Repositories, then install Andaru Netplane. Its UI opens through Ingress. **Set an `api_token`:** the add-on's current
-image (0.1.0) answers anyone on Supervisor's internal network without one, other add-ons included. Andaru's
-`netplane-ha` image, once the add-on moves to it, answers only Home Assistant's ingress proxy without a token. The
-integration and any other client need the token either way.
+Repositories, then install Andaru Netplane. Its UI opens through Ingress. Without an `api_token`, the API answers only
+Home Assistant's ingress proxy; the integration and any other client need one.
 
-Releasing: Supervisor pulls the image [ha-addon/config.yaml](ha-addon/config.yaml) names at its `version`, and offers
-whatever the default branch holds. Once an Andaru release has published `ghcr.io/andaru-project/netplane-ha` at a
-version (its package follows the repository's public visibility), open a pull request that sets `image` to it and `version` to that version.
+Releasing: Supervisor pulls `ghcr.io/andaru-project/netplane-ha`, which each Andaru release builds and signs, at the
+`version` in [ha-addon/config.yaml](ha-addon/config.yaml), and offers whatever the default branch holds. Once an Andaru
+release is out, open a pull request that sets `version` to it.
 
 Releasing the Python client: PyPI never accepts a version twice, so only a commit on `main` is published, and the integration asks for a version only once it is on PyPI:
 
