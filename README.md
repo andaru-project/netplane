@@ -67,7 +67,7 @@ integration and any other client need the token either way.
 
 Releasing: Supervisor pulls the image [ha-addon/config.yaml](ha-addon/config.yaml) names at its `version`, and offers
 whatever the default branch holds. Once an Andaru release has published `ghcr.io/andaru-project/netplane-ha` at a
-version, and the package is public, open a pull request that sets `image` to it and `version` to that version.
+version (its package follows the repository's public visibility), open a pull request that sets `image` to it and `version` to that version.
 
 Releasing the Python client: PyPI never accepts a version twice, so only a commit on `main` is published, and the integration asks for a version only once it is on PyPI:
 
