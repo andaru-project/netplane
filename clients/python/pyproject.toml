@@ -14,8 +14,8 @@ requires-python = ">=3.11"
 dependencies = ["aiohttp>=3.9"]
 
 [project.urls]
-Homepage = "https://github.com/andaru-project/netplane"
-Issues = "https://github.com/andaru-project/netplane/issues"
+Homepage = "https://github.com/andaru-project/netplane-ha"
+Issues = "https://github.com/andaru-project/netplane-ha/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-asyncio>=0.23"]

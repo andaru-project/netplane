@@ -3,9 +3,9 @@
   "name": "Andaru Netplane",
   "codeowners": ["@andrebrait"],
   "config_flow": true,
-  "documentation": "https://github.com/andaru-project/netplane",
+  "documentation": "https://github.com/andaru-project/netplane-ha",
   "iot_class": "local_polling",
-  "issue_tracker": "https://github.com/andaru-project/netplane/issues",
+  "issue_tracker": "https://github.com/andaru-project/netplane-ha/issues",
   "requirements": ["netplane-client==0.1.0"],
   "version": "0.1.0"
 }
