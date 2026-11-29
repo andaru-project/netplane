@@ -17,30 +17,24 @@ An open, driver-based **network configuration, information, and diagnostics plan
 3. **Thin Home Assistant Integration (`ha-integration/`):**
    - Connects to `netplane` over HTTP/WebSocket and exposes only automation-worthy entities (device/WAN health, CPU and PoE draw, SFP optical alarms, `device_tracker` presence; PoE switches and SSID toggles are planned) without entity explosion or Recorder DB bloat.
 
-See [CAPABILITY-MAP.md](CAPABILITY-MAP.md) for the module decomposition and build order.
+The server, its drivers, its web UI and its container images are built in
+[andaru-project/andaru](https://github.com/andaru-project/andaru) (`cmd/netplane`, `internal/netplane`,
+`packaging/netplane`), which publishes `ghcr.io/andaru-project/netplane` (standalone) and
+`ghcr.io/andaru-project/netplane-ha` (this add-on's) with each release. Running it standalone is described in
+[packaging/netplane/README.md](https://github.com/andaru-project/andaru/blob/main/packaging/netplane/README.md) there.
+This repository holds the Home Assistant add-on manifest and the Apache-2.0 clients.
 
-## Quick Start
+## Drivers
 
-### Standalone (Go + Embedded Web UI)
+Targets are configured in `netplane.yaml` (in the add-on, `/config/netplane.yaml`; the example config is
+[cmd/netplane/netplane.example.yaml](https://github.com/andaru-project/andaru/blob/main/cmd/netplane/netplane.example.yaml)
+in Andaru). Secrets the configuration references as `${NAME}` are resolved from environment variables; in the add-on,
+set them in its `secrets` option.
 
-```bash
-# Build frontend SPA
-(cd web && npm ci && npm run build)
+Drivers refuse to send credentials to a plain `http://` endpoint unless the target sets `allow_insecure_http: true`
+under `settings`. Use `https://` (or a `unix://` socket) where the device supports it.
 
-# Build static single binary with embedded UI
-CGO_ENABLED=0 go build -tags embedui -o bin/netplane ./cmd/netplane
-
-# Copy and edit config (secrets resolved from environment variables)
-cp netplane.example.yaml netplane.local.yaml
-export NETPLANE_API_TOKEN="$(openssl rand -hex 32)"  # the example requires a bearer token
-./bin/netplane serve --config netplane.local.yaml --db netplane.db --listen :8099
-```
-
-The example configuration requires a bearer token (`api_token_secret`). Remove it only when the server listens on a loopback address; in the Home Assistant Add-on, set the `api_token` option instead. Without a token, the server answers only requests addressed to an IP address, a single-label name (`netplane`) or a private suffix (`.local`, `.lan`, `.home.arpa`, `.internal`, `.localhost`), so a malicious web page cannot reach it by DNS rebinding; list any other names under `server.allowed_hosts` (bare host names). This trusts your local resolver and search domain. Writes from another origin are always refused (Go's cross-origin protection: `Sec-Fetch-Site`, else `Origin` against `Host`). A reverse proxy in front of netplane should pass the browser's `Host` through with its port (nginx: `proxy_set_header Host $http_host;`); if it rewrites `Host`, list the public origin under `server.trusted_origins` (for example `https://netplane.example.net`).
-
-Drivers refuse to send credentials to a plain `http://` endpoint unless the target sets `allow_insecure_http: true` under `settings`. Use `https://` (or a `unix://` socket) where the device supports it.
-
-#### OPNsense
+### OPNsense
 
 The `opnsense` driver reads OPNsense 25.1 or later through its core REST API. Create an API key for a dedicated user and set the `api_key` and `api_secret` secrets. The user needs these privileges. OPNsense grants whole pages, so several also allow changes on that page, as noted:
 
@@ -54,7 +48,7 @@ The `opnsense` driver reads OPNsense 25.1 or later through its core REST API. Cr
 - **Missing privileges and services:** a section whose privilege is missing, or whose service is not installed, stays empty. Any other failure keeps the section's last data.
 - **Ping:** it runs as an OPNsense ping job, which the driver removes afterwards. A user with `System: Deny config write` cannot create the job, and a DNS name is pinged over IPv4.
 
-#### RTLPlayground switches
+### RTLPlayground switches
 
 The `rtlplayground` driver is built for the firmware's small 8051 MCU, which keeps one web connection (shared with its web UI), one exporter connection (shared with Prometheus) and four login sessions:
 
@@ -63,27 +57,15 @@ The `rtlplayground` driver is built for the firmware's small 8051 MCU, which kee
 - Scheduled polls run at most every 30 seconds (a manual poll from the API is not limited), one request at a time, and the driver never calls endpoints that change the switch's state. A wrong password costs one refused login every 2 minutes.
 - Limits of the firmware: `/lldp.json` lists only as many neighbours as fit its 2.5 kB reply (about 4 to 5 with long names). The driver's session lives in memory, so each netplane restart takes a new login slot; the old one ages out after the switch's `session_timeout`.
 
-### Container / Home Assistant Add-on
+## Home Assistant Add-on
 
-```bash
-docker build -t netplane:local .
-docker run --rm -p 8099:8099 -v netplane-data:/data \
-  -v "$PWD/netplane.local.yaml:/config/netplane.yaml:ro" \
-  --env-file netplane.env \
-  netplane:local
-```
+To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store →
+Repositories, then install Andaru Netplane. Its UI opens through Ingress. Without an `api_token`, the API answers only
+Home Assistant's ingress proxy; set one for the integration or any other client.
 
-The container reads its configuration from `/config/netplane.yaml`. Secrets the configuration references as `${NAME}` are resolved from environment variables, so pass them with `--env-file` (or `-e NAME=value`); in the Home Assistant Add-on, set them in the add-on's `secrets` option instead.
-
-To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store → Repositories, then install Andaru Netplane. Supervisor pulls the published multi-arch image `ghcr.io/andaru-project/netplane` (amd64 and arm64) at the add-on's version; the same image runs standalone with `docker run`.
-
-Releasing: Supervisor offers whatever `version` the default branch holds, so publish the image before the version bump reaches `main`:
-
-1. Open a pull request that sets `version` in `ha-addon/config.yaml`.
-2. Push the tag `v<version>` on that pull request's head commit. The [Add-on image](.github/workflows/addon-image.yml) workflow checks the tag against the file and publishes the image.
-3. Merge the pull request. The package inherits the repository's public visibility, so Supervisor can pull it anonymously.
-
-Building the image locally needs BuildKit (the default since Docker 23).
+Releasing: Supervisor pulls the image [ha-addon/config.yaml](ha-addon/config.yaml) names at its `version`, and offers
+whatever the default branch holds. Once an Andaru release has published `ghcr.io/andaru-project/netplane-ha` at a
+version, and the package is public, open a pull request that sets `image` to it and `version` to that version.
 
 Releasing the Python client: PyPI never accepts a version twice, so only a commit on `main` is published, and the integration asks for a version only once it is on PyPI:
 
@@ -91,9 +73,11 @@ Releasing the Python client: PyPI never accepts a version twice, so only a commi
 2. Push the tag `client-v<version>` on the merge commit. The [PyPI](.github/workflows/pypi.yml) workflow checks that the tag matches the file and is on `main`, builds and tests the wheel, and publishes it through PyPI trusted publishing. The trusted publisher (workflow `pypi.yml`, environment `pypi`) must be registered on PyPI first.
 3. Once the version is on PyPI, open a pull request that sets the `netplane-client==<version>` requirement in `ha-integration/custom_components/netplane/manifest.json`.
 
-Home Assistant Add-on metadata lives in [ha-addon/config.yaml](ha-addon/config.yaml) (`ingress: true`, port `8099`), and the upstreamable Apache-2.0 Home Assistant integration lives in [ha-integration/custom_components/netplane](ha-integration/custom_components/netplane).
+The upstreamable Apache-2.0 Home Assistant integration lives in
+[ha-integration/custom_components/netplane](ha-integration/custom_components/netplane).
 
 ## Licensing
 
-- **Core server, drivers, Web UI, CLI, and HA Add-on packaging:** [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`).
+- **HA Add-on manifest:** [GNU Affero General Public License v3.0 or later](LICENSE) (`AGPL-3.0-or-later`), as is the
+  server it runs, in Andaru.
 - **Wire schemas (`schema/`), Python API client (`clients/python/`), and Home Assistant integration (`ha-integration/`):** [Apache License 2.0](ha-integration/LICENSE) (`Apache-2.0`), keeping the Home Assistant integration cleanly upstreamable to Home Assistant Core.

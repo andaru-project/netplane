@@ -1,15 +1,3 @@
-# Go build / test artifacts
-/bin/
-/dist/
-*.test
-*.out
-coverage.txt
-
-# Frontend
-web/node_modules/
-web/dist/
-web/.vite/
-
 # Python (clients/python, ha-integration)
 __pycache__/
 *.py[cod]
@@ -18,16 +6,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 *.egg-info/
+/dist/
 
-# Local runtime data & secrets
-*.db
-*.db-wal
-*.db-shm
+# Local secrets
 .env
 .env.local
-netplane.local.yaml
-*.key
-*.pem
 
 # Editor / OS
 .DS_Store

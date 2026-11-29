@@ -4,8 +4,9 @@ description: "Open network configuration, information, and diagnostics plane for
 version: "0.1.0"
 slug: "netplane"
 url: "https://github.com/andaru-project/netplane"
-# Published by .github/workflows/addon-image.yml for every v<version> tag: one multi-arch
-# manifest (amd64, arm64), from which Supervisor pulls its own platform.
+# Supervisor pulls this image at the add-on's version. This 0.1.0 image is the last one built here. The next
+# Andaru release publishes the add-on's image as ghcr.io/andaru-project/netplane-ha, tagged with Andaru's
+# version: then this line names it and `version` follows Andaru's.
 image: "ghcr.io/andaru-project/netplane"
 arch:
   - amd64
