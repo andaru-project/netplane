@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 # netplane-client
 
-Async Python client for the [Andaru Netplane](https://github.com/andaru-project/netplane) HTTP API, used by its Home Assistant integration.
+Async Python client for the [Andaru Netplane](https://github.com/andaru-project/netplane-ha) HTTP API, used by its Home Assistant integration.
 
 ```python
 import aiohttp

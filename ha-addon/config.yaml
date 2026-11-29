@@ -3,7 +3,7 @@ name: "Andaru Netplane"
 description: "Open network configuration, information, and diagnostics plane for OpenWrt, RTLPlayground, Andaru, pfSense, OPNsense, UniFi, and SNMP gear"
 version: "0.5.0-a.5"
 slug: "netplane"
-url: "https://github.com/andaru-project/netplane"
+url: "https://github.com/andaru-project/netplane-ha"
 # Supervisor pulls this image at the add-on's version. Andaru's releases build and sign it (packaging/netplane,
 # the Containerfile's ha target), tagged with Andaru's version, which `version` follows.
 image: "ghcr.io/andaru-project/netplane-ha"

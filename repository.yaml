@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Lets Home Assistant use this repository as an add-on store: Settings -> Add-ons ->
-# Add-on store -> Repositories -> https://github.com/andaru-project/netplane
+# Add-on store -> Repositories -> https://github.com/andaru-project/netplane-ha
 name: Andaru Netplane
-url: https://github.com/andaru-project/netplane
+url: https://github.com/andaru-project/netplane-ha
 maintainer: Andaru Project

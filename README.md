@@ -59,7 +59,7 @@ The `rtlplayground` driver is built for the firmware's small 8051 MCU, which kee
 
 ## Home Assistant Add-on
 
-To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store →
+To install the add-on, add `https://github.com/andaru-project/netplane-ha` under Settings → Add-ons → Add-on store →
 Repositories, then install Andaru Netplane. Its UI opens through Ingress. Without an `api_token`, the API answers only
 Home Assistant's ingress proxy; the integration and any other client need one. `/api/v1/health` answers any client
 that reaches the port, with liveness only.
