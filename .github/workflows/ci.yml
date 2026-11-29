@@ -26,6 +26,10 @@ jobs:
             echo "ERROR: license boundary scan failed (grep exit $rc)"
             exit 1
           fi
+      - name: Parse the add-on manifest
+        run: |
+          # Supervisor reads it as it is; a broken one only shows there.
+          yq -e '.image and .version and .slug' ha-addon/config.yaml >/dev/null
       - name: Syntax-check HA integration and run Python client tests
         run: |
           python3 -m py_compile ha-integration/custom_components/netplane/*.py

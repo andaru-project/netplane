@@ -8,7 +8,7 @@ An open, driver-based **network configuration, information, and diagnostics plan
 
 `netplane` follows the **Frigate / Zigbee2MQTT / Music Assistant** pattern:
 
-1. **Standalone Core + Embedded Web UI** (Go + React/TypeScript SPA, single static binary/container, embedded SQLite in WAL mode):
+1. **Standalone Core + Embedded Web UI**, built in Andaru (Go + React/TypeScript SPA, single static binary/container, embedded SQLite in WAL mode):
    - Capability-based canonical data model (devices, ports, media/SFP DOM, EEE/Flow Control, VLANs, FDB, ARP, LLDP, wireless radios/SSIDs, clients, gateways, DHCP leases).
    - Native API/SSH drivers (**OpenWrt**, **pfSense**, **OPNsense**, **UniFi**) plus a standards-based **SNMP v2c/v3** driver.
    - Cross-vendor L2/L3 topology solver (LLDP + FDB + ARP + wireless associations) and diagnostics: a cross-vendor FDB/MAC/IP lookup (`fdb_lookup`), ping and traceroute run on OpenWrt devices (the account needs LuCI's `luci-mod-network-diagnostics` ACL grant), and ping run on pfSense (REST API v2.7.0 or later, with the `api-v2-diagnostics-ping-post` privilege) and on OPNsense (the `page-diagnostics-ping` privilege). Andaru, UniFi, SNMP and RTLPlayground run no device-side diagnostic, and cable tests are planned.
@@ -60,8 +60,10 @@ The `rtlplayground` driver is built for the firmware's small 8051 MCU, which kee
 ## Home Assistant Add-on
 
 To install the add-on, add `https://github.com/andaru-project/netplane` under Settings → Add-ons → Add-on store →
-Repositories, then install Andaru Netplane. Its UI opens through Ingress. Without an `api_token`, the API answers only
-Home Assistant's ingress proxy; set one for the integration or any other client.
+Repositories, then install Andaru Netplane. Its UI opens through Ingress. **Set an `api_token`:** the add-on's current
+image (0.1.0) answers anyone on Supervisor's internal network without one, other add-ons included. Andaru's
+`netplane-ha` image, once the add-on moves to it, answers only Home Assistant's ingress proxy without a token. The
+integration and any other client need the token either way.
 
 Releasing: Supervisor pulls the image [ha-addon/config.yaml](ha-addon/config.yaml) names at its `version`, and offers
 whatever the default branch holds. Once an Andaru release has published `ghcr.io/andaru-project/netplane-ha` at a
