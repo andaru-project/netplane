@@ -25,5 +25,40 @@
       "already_configured": "This Andaru Netplane server is already configured",
       "reauth_successful": "Reauthentication was successful"
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "name": "Online"
+      },
+      "sfp_alarm": {
+        "name": "SFP optical alarm"
+      },
+      "gateway_online": {
+        "name": "Gateway {gateway}"
+      }
+    },
+    "sensor": {
+      "active_clients": {
+        "name": "Netplane active clients"
+      },
+      "poe_power": {
+        "name": "PoE power draw"
+      },
+      "cpu_usage": {
+        "name": "CPU usage"
+      },
+      "gateway_rtt": {
+        "name": "Gateway {gateway} RTT"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "The Andaru Netplane server rejected the API token: {error}"
+    },
+    "update_failed": {
+      "message": "Failed to fetch the state from Andaru Netplane: {error}"
+    }
   }
 }
