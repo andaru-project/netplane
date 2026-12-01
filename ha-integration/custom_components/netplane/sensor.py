@@ -40,7 +40,8 @@ async def async_setup_entry(
 
 class NetplaneActiveClientsSensor(CoordinatorEntity[NetplaneCoordinator], SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_name = "netplane Active Clients"
+    _attr_has_entity_name = True
+    _attr_translation_key = "active_clients"
 
     def __init__(self, coordinator: NetplaneCoordinator, entry_id: str) -> None:
         super().__init__(coordinator)
@@ -53,6 +54,7 @@ class NetplaneActiveClientsSensor(CoordinatorEntity[NetplaneCoordinator], Sensor
 
 
 class NetplanePoEWattsSensor(NetplaneDeviceEntity, SensorEntity):
+    _attr_translation_key = "poe_power"
     _attr_device_class = SensorDeviceClass.POWER
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfPower.WATT
@@ -60,7 +62,6 @@ class NetplanePoEWattsSensor(NetplaneDeviceEntity, SensorEntity):
     def __init__(self, coordinator: NetplaneCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id)
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_poe_watts"
-        self._attr_name = "PoE Power Draw"
 
     @property
     def native_value(self) -> float | None:
@@ -70,13 +71,13 @@ class NetplanePoEWattsSensor(NetplaneDeviceEntity, SensorEntity):
 
 
 class NetplaneCPUSensor(NetplaneDeviceEntity, SensorEntity):
+    _attr_translation_key = "cpu_usage"
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = PERCENTAGE
 
     def __init__(self, coordinator: NetplaneCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id)
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_cpu"
-        self._attr_name = "CPU Usage"
 
     @property
     def native_value(self) -> float | None:
@@ -87,6 +88,7 @@ class NetplaneCPUSensor(NetplaneDeviceEntity, SensorEntity):
 
 
 class NetplaneGatewayRTTSensor(NetplaneDeviceEntity, SensorEntity):
+    _attr_translation_key = "gateway_rtt"
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_state_class = SensorStateClass.MEASUREMENT
     _attr_native_unit_of_measurement = UnitOfTime.MILLISECONDS
@@ -95,7 +97,7 @@ class NetplaneGatewayRTTSensor(NetplaneDeviceEntity, SensorEntity):
         super().__init__(coordinator, device_id)
         self._gw_name = gw_name
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_gw_{gw_name}_rtt"
-        self._attr_name = f"Gateway {gw_name} RTT"
+        self._attr_translation_placeholders = {"gateway": gw_name}
 
     @property
     def native_value(self) -> float | None:

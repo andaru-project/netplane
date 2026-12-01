@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Labels the Supervisor shows for the options in config.yaml; without them it shows the raw keys.
+configuration:
+  config_file:
+    name: Configuration file
+    description: Path of the netplane.yaml the server reads, inside the add-on's configuration folder.
+  api_token:
+    name: API token
+    description: Bearer token for the Home Assistant integration and other clients that do not use ingress. Ingress needs none.
+  secrets:
+    name: Secrets
+    description: Name and value pairs, exported as environment variables so netplane.yaml can reference them as ${NAME}.

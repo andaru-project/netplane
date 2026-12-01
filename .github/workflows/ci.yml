@@ -30,8 +30,23 @@ jobs:
         run: |
           # Supervisor reads it as it is; a broken one only shows there.
           yq -e '.image and .version and .slug' ha-addon/config.yaml >/dev/null
+          # Every option the form shows needs a label in the add-on's English translation.
+          for key in $(yq -r '.schema | keys | .[]' ha-addon/config.yaml); do
+            yq -e ".configuration.${key}.name" ha-addon/translations/en.yaml >/dev/null || { echo "ERROR: ha-addon/translations/en.yaml lacks configuration.${key}.name"; exit 1; }
+          done
       - name: Syntax-check HA integration and run Python client tests
         run: |
           python3 -m py_compile ha-integration/custom_components/netplane/*.py
           python3 -m pip install --quiet aiohttp
           PYTHONPATH=clients/python python3 -m unittest discover -s clients/python/tests -v
+      - name: HA integration translation guard
+        run: python3 -m unittest discover -s ha-integration/tests -v
+
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the HA integration with hassfest
+        # Same image as home-assistant/actions/hassfest, which only finds integrations under a top-level
+        # custom_components/; ours lives in ha-integration/.
+        run: docker run --rm -v "$GITHUB_WORKSPACE/ha-integration:/github/workspace" ghcr.io/home-assistant/hassfest

@@ -39,11 +39,11 @@ async def async_setup_entry(
 
 class NetplaneDeviceOnlineSensor(NetplaneDeviceEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_translation_key = "online"
 
     def __init__(self, coordinator: NetplaneCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id)
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_online"
-        self._attr_name = "Online"
 
     @property
     def available(self) -> bool:
@@ -58,11 +58,11 @@ class NetplaneDeviceOnlineSensor(NetplaneDeviceEntity, BinarySensorEntity):
 
 class NetplaneSfpAlarmSensor(NetplaneDeviceEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_translation_key = "sfp_alarm"
 
     def __init__(self, coordinator: NetplaneCoordinator, device_id: str) -> None:
         super().__init__(coordinator, device_id)
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_sfp_alarm"
-        self._attr_name = "SFP Optical Alarm"
 
     @property
     def is_on(self) -> bool:
@@ -77,12 +77,13 @@ class NetplaneSfpAlarmSensor(NetplaneDeviceEntity, BinarySensorEntity):
 
 class NetplaneGatewayOnlineSensor(NetplaneDeviceEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
+    _attr_translation_key = "gateway_online"
 
     def __init__(self, coordinator: NetplaneCoordinator, device_id: str, gw_name: str) -> None:
         super().__init__(coordinator, device_id)
         self._gw_name = gw_name
         self._attr_unique_id = f"{coordinator.entry_id}_{device_id}_gw_{gw_name}_online"
-        self._attr_name = f"Gateway {gw_name}"
+        self._attr_translation_placeholders = {"gateway": gw_name}
 
     @property
     def is_on(self) -> bool | None:
